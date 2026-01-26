@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+/uploads
+.env
+
+# OS files
+.DS_Store
+*.swp
+*.swo
+
+# FAISS index files (can be regenerated)
+faiss_index/
+*.pkl
+
+# Qdrant storage (legacy)
+qdrant_storage/
+
+# IDE files
+.idea/

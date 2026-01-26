@@ -1,0 +1,25 @@
+[project]
+name = "production-rag-system"
+version = "1.0.0"
+description = "Production-ready RAG system with PDF upload and Q&A using FAISS vector search - Built by Dipak"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    {name = "Dipak", email = ""}
+]
+dependencies = [
+    "fastapi>=0.116.1",
+    "inngest>=0.5.6",
+    "llama-index-core>=0.14.0",
+    "llama-index-readers-file>=0.5.4",
+    "openai>=1.107.0",
+    "python-dotenv>=1.1.1",
+    "qdrant-client>=1.15.1",  # Kept for backward compatibility
+    "streamlit>=1.49.1",
+    "uvicorn>=0.35.0",
+    "faiss-cpu>=1.7.4",  # FAISS vector search
+    "sentence-transformers>=2.2.2",  # sentence-transformers embeddings
+    "tf-keras>=2.15.0",  # Backwards-compatible Keras for transformers compatibility
+    "numpy>=1.24.0",  # Required for FAISS
+    "requests>=2.31.0",  # For API calls from Streamlit
+]
