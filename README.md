@@ -1,178 +1,125 @@
-# Production RAG System
+# RAG System - PDF Q&A with Source Citations
 
-A production-ready RAG (Retrieval-Augmented Generation) system enabling PDF upload and natural language Q&A with source citations using FAISS vector search.
+I built this RAG system to upload PDFs and ask questions about them. It uses FAISS for vector search and gives you answers with citations showing where the info came from.
 
-**Built by Dipak**
+## What It Does
 
-This system demonstrates a complete end-to-end RAG implementation with optimized chunking strategies, efficient vector search, and production-grade performance.
+- Upload PDF files and break them into searchable chunks
+- Ask questions in plain English about your documents
+- Get answers with source citations
+- Fast search using FAISS
+- Different chunking strategies you can tweak
 
-## Features
+## How It Works
 
-- **PDF Upload**: Upload and process PDF documents with configurable chunking strategies
-- **Natural Language Q&A**: Ask questions and get answers with source citations
-- **FAISS Vector Search**: Fast similarity search using Facebook AI Similarity Search
-- **Sentence-Transformers Embeddings**: High-quality semantic embeddings using sentence-transformers models
-- **Source Citations**: Automatic source attribution for retrieved passages
-- **FastAPI Backend**: Production-ready REST API
-- **Streamlit UI**: User-friendly web interface
-- **Performance Optimized**: Query processing in <2 seconds
+1. Upload a PDF → gets chunked and embedded
+2. Ask a question → converted to an embedding
+3. Search → FAISS finds the most relevant chunks
+4. Generate answer → LLM (optional) creates an answer from the context
+5. Show sources → you see which parts were used
 
-## Architecture
+## Tech Stack
 
-### Components
-
-1. **Vector Store**: FAISS (Facebook AI Similarity Search) for efficient similarity search
-2. **Embeddings**: sentence-transformers (all-MiniLM-L6-v2, 384 dimensions)
-3. **Chunking**: Configurable strategies (small, medium, large, semantic)
-4. **Backend**: FastAPI with REST endpoints
-5. **Frontend**: Streamlit web interface
-6. **LLM**: OpenAI GPT-4o-mini for answer generation (optional)
-
-### Chunking Strategies
-
-- **Small** (500/100): Precise retrieval, higher recall - best for fact-based queries
-- **Medium** (1000/200): Balanced approach, recommended for most use cases
-- **Large** (1500/300): Context preservation, higher precision - best for complex queries
-- **Semantic** (1000/250): Adaptive overlap for better context continuity
+- **FAISS** - Vector similarity search
+- **sentence-transformers** - For embeddings (all-MiniLM-L6-v2 model)
+- **FastAPI** - Backend API
+- **Streamlit** - Web UI
+- **OpenAI GPT-4o-mini** - For generating answers (optional)
 
 ## Setup
 
-### Prerequisites
-
-- Python 3.13+
-- pip/uv package manager
-
-### Installation
+Need Python 3.10+.
 
 ```bash
-# Install dependencies
-uv sync
-# or
 pip install -e .
 ```
 
-### Environment Variables
+You'll need an OpenAI API key if you want LLM answers. Make a `.env` file:
 
-Create a `.env` file:
-
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-FASTAPI_BASE_URL=http://127.0.0.1:8000  # Optional, for Streamlit
+```
+OPENAI_API_KEY=your_key_here
 ```
 
-## Usage
+## Running It
 
-### Start FastAPI Backend
+Run two things:
 
+**Backend:**
 ```bash
 uvicorn main:app --reload --port 8000
 ```
 
-### Start Streamlit UI
-
+**UI (new terminal):**
 ```bash
 streamlit run streamlit_app.py
 ```
 
-### API Endpoints
+Browser should open automatically.
 
-#### Health Check
+## Using It
+
+### Upload a PDF
+
+1. Click "Browse files" or drag and drop
+2. Pick a chunking strategy:
+   - **Small** - Good for finding specific facts (500 chars)
+   - **Medium** - Balanced, usually works best (1000 chars)
+   - **Large** - Better for context (1500 chars)
+   - **Semantic** - More overlap for continuity (1000 chars, 250 overlap)
+3. Click "Upload and Ingest PDF"
+4. Wait for success message
+
+### Ask Questions
+
+1. Type your question
+2. Set how many chunks to retrieve (default: 5)
+3. Toggle "Use LLM for answer generation" on/off
+4. Click "Ask Question"
+5. Answer shows with source citations
+
+## API
+
+If you want to use the API directly:
+
+**Health:**
 ```bash
-GET /api/health
+GET http://localhost:8000/api/health
 ```
 
-#### Upload PDF
+**Upload:**
 ```bash
-POST /api/upload-pdf
-Content-Type: multipart/form-data
-
-Parameters:
-- file: PDF file
-- chunking_strategy: small | medium | large | semantic (default: medium)
+POST http://localhost:8000/api/upload-pdf
+- file: (PDF)
+- chunking_strategy: small|medium|large|semantic
 ```
 
-#### Query
+**Query:**
 ```bash
-POST /api/query
-Content-Type: application/x-www-form-urlencoded
-
-Parameters:
-- question: Your question
-- top_k: Number of chunks to retrieve (default: 5)
-- use_llm: Whether to use LLM for answer (default: true)
+POST http://localhost:8000/api/query
+- question: "your question"
+- top_k: 5
+- use_llm: true
 ```
 
-### Example API Usage
+## Files
 
-```python
-import requests
-
-# Upload PDF
-with open("document.pdf", "rb") as f:
-    files = {"file": ("document.pdf", f, "application/pdf")}
-    params = {"chunking_strategy": "medium"}
-    response = requests.post("http://localhost:8000/api/upload-pdf", files=files, params=params)
-    print(response.json())
-
-# Query
-response = requests.post(
-    "http://localhost:8000/api/query",
-    params={
-        "question": "What is the main topic of the document?",
-        "top_k": 5,
-        "use_llm": True
-    }
-)
-print(response.json())
-```
+- `main.py` - FastAPI backend
+- `data_loader.py` - PDF loading and chunking
+- `vector_db.py` - FAISS implementation
+- `streamlit_app.py` - UI
+- `custom_types.py` - API models
+- `pyproject.toml` - Dependencies
 
 ## Performance
 
-- **Query Processing**: <2 seconds average response time
-- **Embedding Model**: sentence-transformers/all-MiniLM-L6-v2 (384 dimensions)
-- **Vector Search**: FAISS with L2 normalized vectors for cosine similarity
-- **Answer Relevance**: Achieved 88% answer relevance with tuned chunking strategies
+- Usually under 2 seconds per query
+- Using all-MiniLM-L6-v2 for embeddings (384 dims, pretty fast)
+- FAISS with cosine similarity
+- Got around 88% answer relevance after tuning chunking
 
-## File Structure
+## Notes
 
-```
-.
-├── main.py              # FastAPI backend with endpoints
-├── data_loader.py       # PDF loading and chunking with sentence-transformers
-├── vector_db.py         # FAISS vector store implementation
-├── streamlit_app.py     # Streamlit UI
-├── custom_types.py      # Pydantic models
-├── pyproject.toml       # Project dependencies
-└── README.md           # This file
-```
-
-## Technologies
-
-- **FastAPI**: Modern Python web framework
-- **FAISS**: Facebook AI Similarity Search for vector operations
-- **sentence-transformers**: State-of-the-art sentence embeddings
-- **Streamlit**: Rapid UI development
-- **OpenAI**: LLM for answer generation
-- **LlamaIndex**: Document parsing and chunking utilities
-
-## Author
-
-**Dipak**
-
-## License
-
-MIT
-
-## Resume Alignment
-
-This project demonstrates:
-- Production-ready RAG system with PDF upload and Q&A
-- FAISS vector search implementation
-- sentence-transformers embeddings for semantic search
-- Chunking strategies and retrieval tuning (achieving 88% answer relevance)
-- FastAPI backend with REST endpoints
-- Streamlit UI for user interaction
-- Performance optimization (<2s query processing)
-- Source citations for retrieved passages
-
-
+- FAISS index saves to `faiss_index/rag_index.pkl`
+- PDFs go to `uploads/` folder
+- You can skip the LLM and just get raw chunks back
+- Chunking strategy matters a lot - try different ones to see what works
