@@ -1,6 +1,6 @@
 # RAG System - PDF Q&A with Source Citations
 
-I built this RAG system to upload PDFs and ask questions about them. It uses FAISS for vector search and gives you answers with citations showing where the info came from.
+Built a RAG system that allows users to upload PDFs and ask questions, using FAISS for vector search and returning answers with source citations.
 
 ## What It Does
 
